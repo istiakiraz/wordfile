@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { colors, ghost, panel, primary } from "./ui";
+import SpeakButton from "./SpeakButton";
+import { colors, formatWord, ghost, panel, primary } from "./ui";
 
 const shuffle = (list) => {
   const a = [...list];
@@ -47,7 +48,10 @@ function Quiz({ pool, getChoices, answerKey, showArticle }) {
         {showArticle && <span className={colors[word.article]}>{word.article} </span>}
         {word.german}
       </p>
-      {!showArticle && <p className="-mt-4 mb-4 text-center text-ash">{word.english}</p>}
+      <div className="-mt-3 mb-5 flex flex-col items-center gap-2">
+        {!showArticle && <p className="text-ash">{word.english}</p>}
+        <SpeakButton text={showArticle || picked !== null ? formatWord(word) : word.german} />
+      </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {choices.map((c) => (
           <button key={c} disabled={picked !== null} onClick={() => pick(c)}

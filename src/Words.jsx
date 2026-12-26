@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { api, colors, field, ghost, panel, primary } from "./ui";
+import SpeakButton from "./SpeakButton";
+import { api, colors, field, formatWord, ghost, panel, primary } from "./ui";
 
 const empty = { article: "", german: "", english: "" };
 
@@ -31,6 +32,12 @@ export default function Words({ words, reload }) {
 
   async function save(e) {
     e.preventDefault();
+    const target = form.german.trim().toLocaleLowerCase("de-DE");
+    const dup = words.find((w) => w._id !== editId && w.german.trim().toLocaleLowerCase("de-DE") === target);
+    if (dup) {
+      setError(`This word is already added (${formatWord(dup)})`);
+      return;
+    }
     if (await run(() => api(editId ? "PUT" : "POST", form, editId))) {
       reset();
       germanRef.current.focus();
@@ -75,6 +82,7 @@ export default function Words({ words, reload }) {
               <p className="text-xl font-semibold"><span className={colors[w.article]}>{w.article}</span> {w.german}</p>
               <p className="text-ash">{w.english}</p>
             </div>
+            <SpeakButton text={formatWord(w)} />
             <button className={ghost} onClick={() => { setForm({ article: w.article, german: w.german, english: w.english }); setEditId(w._id); scrollTo(0, 0); }}>Edit</button>
             <button className={ghost} disabled={busy} onClick={() => confirm(`Delete "${w.german}"?`) && run(() => api("DELETE", undefined, w._id))}>Delete</button>
           </li>

@@ -4,6 +4,31 @@ export const primary = "bg-ember px-5 py-2.5 font-semibold text-iron hover:bg-he
 export const ghost = "border border-seam px-3 py-1.5 hover:border-ember";
 export const colors = { der: "text-sky-400", die: "text-rose-400", das: "text-emerald-400", "": "text-ash" };
 
+export const formatWord = (w) => [w.article, w.german].filter(Boolean).join(" ");
+
+export const canSpeak = () =>
+  typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+
+export function speakGerman(text, onState) {
+  if (!canSpeak() || !text) return;
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE";
+  u.rate = 0.9;
+  const voices = synth.getVoices();
+  const deVoice =
+    voices.find((v) => v.lang.toLowerCase() === "de-de") ||
+    voices.find((v) => v.lang.toLowerCase().startsWith("de"));
+  if (deVoice) u.voice = deVoice;
+  if (onState) {
+    u.onstart = () => onState(true);
+    u.onend = () => onState(false);
+    u.onerror = () => onState(false);
+  }
+  synth.speak(u);
+}
+
 export async function api(method = "GET", body, id) {
   const res = await fetch(`/api/words${id ? `?id=${id}` : ""}`, {
     method,

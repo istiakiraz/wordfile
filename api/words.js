@@ -1,4 +1,16 @@
+import { existsSync, readFileSync } from "node:fs";
 import { MongoClient, ObjectId } from "mongodb";
+
+// Fallback for local `vercel dev` when env vars are only in .env.local (not yet added to Vercel).
+// Never overrides env vars already provided by Vercel or the environment.
+if (existsSync(".env.local") && process.env.VERCEL_ENV !== "production") {
+  for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (m && !(m[1] in process.env)) {
+      process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, "$2");
+    }
+  }
+}
 
 let clientPromise;
 async function getWords() {
@@ -37,9 +49,16 @@ export default async function handler(req, res) {
       if (!["", "der", "die", "das"].includes(article) || !german || !english)
         return res.status(400).json({ error: "German word and English meaning are required" });
 
-      const duplicate = await words.findOne({ article, german });
-      if (duplicate && String(duplicate._id) !== id)
-        return res.status(409).json({ error: "This word is already added" });
+      const filter = req.method === "PUT"
+        ? { _id: { $ne: new ObjectId(id) }, german }
+        : { german };
+      const duplicate = await words.findOne(filter, {
+        collation: { locale: "de", strength: 2 },
+      });
+      if (duplicate) {
+        const existing = [duplicate.article, duplicate.german].filter(Boolean).join(" ");
+        return res.status(409).json({ error: `This word is already added (${existing})` });
+      }
 
       const data = { article, german, english };
       if (req.method === "POST") await words.insertOne({ ...data, createdAt: new Date() });

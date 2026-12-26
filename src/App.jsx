@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Words from "./Words";
+import AllWords from "./AllWords";
 import { ArticleTest, MeaningTest } from "./Tests";
 import { api, ghost } from "./ui";
 
-const pages = { "#words": "Words", "#artikel": "Artikel test", "#meaning": "Meaning test" };
+const pages = { "#words": "Words", "#all": "All words", "#artikel": "Artikel test", "#meaning": "Meaning test" };
 const currentPage = () => (pages[location.hash] ? location.hash : "#words");
 
 export default function App() {
@@ -48,6 +49,8 @@ export default function App() {
       )}
       {!words ? (
         !error && <p className="text-ash">Heating the forge…</p>
+      ) : page === "#all" ? (
+        <AllWords words={words} />
       ) : page === "#artikel" ? (
         <ArticleTest words={words} />
       ) : page === "#meaning" ? (
