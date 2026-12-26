@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-iron: #15110e;
+  --color-anvil: #221c18;
+  --color-seam: #43372e;
+  --color-ember: #ff6a1a;
+  --color-heat: #ffb547;
+  --color-ash: #b0a398;
+  --font-display: "Big Shoulders Display", Impact, sans-serif;
+  --font-body: "Barlow", system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-iron font-body text-stone-100; }
+  button { @apply cursor-pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-heat; }
+}
